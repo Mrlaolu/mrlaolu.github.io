@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta><title>斯坦福 CS329Z 学习笔记：AI 智能体工程 - Mrlaolu&#039;s Blog</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="Mrlaolu&#039;s Blog"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mrlaolu&#039;s Blog"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="整理斯坦福 CS329Z 课程笔记，涵盖 RAG、工具调用、记忆管理、多智能体协作，以及 Agent 的优化与训练数据筛选。"><meta property="og:type" content="blog"><meta property="og:title" content="斯坦福 CS329Z 学习笔记：AI 智能体工程"><meta property="og:url" content="https://mrlaolu.github.io/2026/12/19/CS329Z/"><meta property="og:site_name" content="Mrlaolu&#039;s Blog"><meta property="og:description" content="整理斯坦福 CS329Z 课程笔记，涵盖 RAG、工具调用、记忆管理、多智能体协作，以及 Agent 的优化与训练数据筛选。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261203161039252.png"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261203200050163.png"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261208221055332.png"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261208222653943.png"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261209170149391.png"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261209213117657.png"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261213200240955.png"><meta property="og:image" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261216153021275.png"><meta property="article:published_time" content="2026-12-19T07:28:59.000Z"><meta property="article:modified_time" content="2026-12-19T07:28:59.000Z"><meta property="article:author" content="Mrlaolu"><meta property="article:tag" content="深度学习"><meta property="article:tag" content="AI Agent"><meta property="article:tag" content="大语言模型"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261203161039252.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://mrlaolu.github.io/2026/12/19/CS329Z/"},"headline":"斯坦福 CS329Z 学习笔记：AI 智能体工程","image":["https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261203161039252.png","https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261203200050163.png","https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261208221055332.png","https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261208222653943.png","https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261209170149391.png","https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261209213117657.png","https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261213200240955.png","https://mrlaolu.github.io/2026/12/19/CS329Z/image-20261216153021275.png"],"datePublished":"2026-12-19T07:28:59.000Z","dateModified":"2026-12-19T07:28:59.000Z","author":{"@type":"Person","name":"Mrlaolu"},"publisher":{"@type":"Organization","name":"Mrlaolu's Blog","logo":{"@type":"ImageObject","url":"https://mrlaolu.github.io/img/logo.svg"}},"description":"整理斯坦福 CS329Z 课程笔记，涵盖 RAG、工具调用、记忆管理、多智能体协作，以及 Agent 的优化与训练数据筛选。"}</script><link rel="canonical" href="https://mrlaolu.github.io/2026/12/19/CS329Z/"><link rel="icon" href="/img/favicon.svg"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/styles/atom-one-light.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link data-pjax rel="stylesheet" href="/css/default.css"><style>body>.footer,body>.navbar,body>.section{opacity:0}</style><!--!--><!--!--><!--!--><script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css"><!--!--><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:2px}</style><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/post-layout.css?v=7e942160"><script async data-pageview-mode="post" src="/js/page-views.js?v=bf9ddb11"></script><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          const id = '#' + CSS.escape(location.hash.substring(1));
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      switchTab();
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><link rel="stylesheet" href="/css/site-header.css?v=655b7408"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.1"></head><body class="is-3-column"><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/img/logo.svg" alt="Mrlaolu&#039;s Blog" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">Home</a><a class="navbar-item" href="/archives">Archives</a><a class="navbar-item" href="/categories">Categories</a><a class="navbar-item" href="/tags">Tags</a><a class="navbar-item" href="/about">About</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="Download on GitHub" href="https://github.com/ppoffice/hexo-theme-icarus"><i class="fab fa-github"></i></a><a class="navbar-item is-hidden-tablet catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-6-widescreen"><div class="card"><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><time dateTime="2026-12-19T07:28:59.000Z" title="2026/12/19 15:28:59">2026-12-19</time>发表</span><span class="level-item">1 小时读完 (大约10038个字)</span><span class="level-item" id="busuanzi_container_page_pv"><span id="busuanzi_value_page_pv">0</span>次访问</span></div></div><h1 class="title is-3 is-size-4-mobile">斯坦福 CS329Z 学习笔记：AI 智能体工程</h1><div class="content"><span id="more"></span><h1 id="第一章-导论"><a href="#第一章-导论" class="headerlink" title="第一章 导论"></a>第一章 导论</h1><p><img src="/2026/12/19/CS329Z/image-20261203161039252.png" alt="image-20261203161039252"></p>
+<h2 id="Planning-Reasoning"><a href="#Planning-Reasoning" class="headerlink" title="Planning &amp; Reasoning"></a>Planning &amp; Reasoning</h2><p>推理 → 思维链</p>
+<p>推理能增加泛化性，而且有利于对齐（能显式看到为什么 AI 要这么做）</p>
+<p>反思：能把之前经验利用起来，降低幻觉。</p>
+<p>自一致性：产生多个结果，进行投票选出正确选项</p>
+<p>多智能体：单个模型不够强时，用多个智能体来提示模型。现在单智能体够强了，所以多智能体可能也带不来什么性能提升</p>
+<h2 id="Memory"><a href="#Memory" class="headerlink" title="Memory"></a>Memory</h2><p>为什么要记忆：</p>
+<ol>
+<li>上下文还是不够大</li>
+<li>要在海量上下文中找到相关信息</li>
+</ol>
+<p>记住什么：经历、知识、技能</p>
+<h2 id="Tool"><a href="#Tool" class="headerlink" title="Tool"></a>Tool</h2><p>见<a href="#%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8">第四章 工具使用</a>。</p>
+<h2 id="智能体的三个层次"><a href="#智能体的三个层次" class="headerlink" title="智能体的三个层次"></a>智能体的三个层次</h2><ol>
+<li>系统组件（底层架构设计）<ol>
+<li>工作流（按脚本固定运行）vs. Agent（由 LLM 决定下一步怎么走）</li>
+<li>RAG（检索增强生成）</li>
+<li>MCP（模型上下文协议）</li>
+</ol>
+</li>
+<li>数据</li>
+<li>评估</li>
+</ol>
+<h2 id="智能体面临的挑战"><a href="#智能体面临的挑战" class="headerlink" title="智能体面临的挑战"></a>智能体面临的挑战</h2><ol>
+<li>可靠性<ol>
+<li>一致性</li>
+<li>鲁棒性<ol>
+<li>现实生活中干扰项太多（弹窗等）</li>
+</ol>
+</li>
+<li>可预测性</li>
+<li>性能强的模型，可能可靠性和效率不强</li>
+</ol>
+</li>
+<li>训练</li>
+<li>长程任务</li>
+<li>安全性<ol>
+<li>隐私（访问控制）</li>
+</ol>
+</li>
+<li>评估</li>
+</ol>
+<h1 id="第二章-大语言模型的训练与推理"><a href="#第二章-大语言模型的训练与推理" class="headerlink" title="第二章 大语言模型的训练与推理"></a>第二章 大语言模型的训练与推理</h1><p><img src="/2026/12/19/CS329Z/image-20261203200050163.png" alt="image-20261203200050163"></p>
+<p>目标：</p>
+<ol>
+<li>理解和解释不同大语言模型训练与推理中的核心决策</li>
+<li>分析设计决策的局限</li>
+</ol>
+<h2 id="注意力机制"><a href="#注意力机制" class="headerlink" title="注意力机制"></a>注意力机制</h2><p>线性注意力机制：每来一个新 token，就计算 <code>K * V</code>，然后和之前的结果相加，更新状态。复杂度从 O(N²) 降到 O(d²)。效率大大提高了，但在长上下文任务上表现很差。</p>
+<p>现在主流多数层用线性注意力，隔几层用一次完整全局注意力。</p>
+<ul>
+<li>常识性问题（不需要长上下文）：线性注意力</li>
+<li>上下文检索：全局注意力</li>
+</ul>
+<h2 id="训练数据与训练阶段"><a href="#训练数据与训练阶段" class="headerlink" title="训练数据与训练阶段"></a>训练数据与训练阶段</h2><ul>
+<li><p>预训练</p>
+</li>
+<li><p>中期训练</p>
+<p>若已确定微调目标，可以在预训练中先掺入部分数据</p>
+</li>
+<li><p>后训练</p>
+<p>监督微调：让人回答问题，或者生成多个回答，让人按喜好排序</p>
+<p>人工标注不可靠：</p>
+<ol>
+<li>人的偏好会变</li>
+<li>模型会变得阿谀奉承</li>
+<li>伦理问题</li>
+</ol>
+<p>可验证奖励强化学习：用可客观验证的问题进行强化学习</p>
+</li>
+<li><p>Agent 专项训练：构建编程专项任务</p>
+</li>
+</ul>
+<h2 id="推理"><a href="#推理" class="headerlink" title="推理"></a>推理</h2><p>预填充：受算力限制</p>
+<p>解码：受内存带宽限制</p>
+<p>推测解码：草稿模型先生成几个 token，然后让主模型根据概率判断能否接受</p>
+<h3 id="推理时扩展（Test-Time-Scaling）"><a href="#推理时扩展（Test-Time-Scaling）" class="headerlink" title="推理时扩展（Test Time Scaling）"></a>推理时扩展（Test Time Scaling）</h3><p>让模型投入更多计算</p>
+<p>如何实现：</p>
+<ol>
+<li>Inkling（Thinking Machines）：根据低、中、高推理级别，对消耗的 token 数量施加惩罚</li>
+<li>Kimi K3：答对 1 分，答错 0 分，答错还超预算 -1 分</li>
+</ol>
+<p>重复采样：有明确判断对错的验证器，就生成一批答案再检查是否有正确的。没有的话就用一致性</p>
+<h2 id="LLM-for-Agent"><a href="#LLM-for-Agent" class="headerlink" title="LLM for Agent"></a>LLM for Agent</h2><h3 id="结构化-I-O"><a href="#结构化-I-O" class="headerlink" title="结构化 I&#x2F;O"></a>结构化 I&#x2F;O</h3><p>约束解码：明确规定所需的输出格式。</p>
+<p>例如，用有限状态机一步步生成，只在无法确定时走分支（要么调 LLM，要么用特定格式的符号）</p>
+<p>DSPy：后台生成 Prompt，说明回答方式和具体要求</p>
+<p>System One Model：训练一个小型输出头</p>
+<h3 id="上下文工程"><a href="#上下文工程" class="headerlink" title="上下文工程"></a>上下文工程</h3><p>不要一股脑都放进上下文：会增加成本，性能也会降低</p>
+<p>几点建议：</p>
+<ol>
+<li>避免臃肿：有时几个工具就够了</li>
+<li>用检索找回最相关的记忆或文件</li>
+<li>按时间顺序添加上下文，不然 KV cache 会失效（位置被挪了）</li>
+<li>要用实验评估上下文的选择</li>
+<li>上下文压缩：压缩要谨慎</li>
+</ol>
+<p>递归语言模型：把语言模型的 Prompt 本身作为编程环境的一部分，对 Prompt 进行切分、循环和递归</p>
+<h1 id="第三章-RAG"><a href="#第三章-RAG" class="headerlink" title="第三章 RAG"></a>第三章 RAG</h1><h2 id="Retriever-Reader-Framework"><a href="#Retriever-Reader-Framework" class="headerlink" title="Retriever-Reader Framework"></a>Retriever-Reader Framework</h2><ul>
+<li>序列级 RAG</li>
+<li>Token 级 RAG</li>
+</ul>
+<p><img src="/2026/12/19/CS329Z/image-20261208221055332.png" alt="image-20261208221055332"></p>
+<p><img src="/2026/12/19/CS329Z/image-20261208222653943.png" alt="image-20261208222653943"></p>
+<h2 id="文档分块"><a href="#文档分块" class="headerlink" title="文档分块"></a>文档分块</h2><p>Chunk 怎么切？</p>
+<ol>
+<li>固定大小：不能太大，也不能太小，一般会让 10%–20% 的内容重合</li>
+<li>一个自然段落划分为一块</li>
+<li>上下文增强分块：比如附加上分块摘要</li>
+<li>AI 驱动分块：让大模型来切分</li>
+</ol>
+<p>Embedding 能实现语义匹配，而 TF-IDF 这类能帮助我们进行精确匹配（如数字）</p>
+<h3 id="延迟分块"><a href="#延迟分块" class="headerlink" title="延迟分块"></a>延迟分块</h3><p>为了获取整个文档的语义，先对文档做嵌入，再分块</p>
+<p><img src="/2026/12/19/CS329Z/image-20261209170149391.png" alt="image-20261209170149391"></p>
+<h3 id="RAPTOR"><a href="#RAPTOR" class="headerlink" title="RAPTOR"></a>RAPTOR</h3><p>拿 chunk 当根节点，不断聚合生成摘要，变成一个树形结构。然后进行层级检索</p>
+<h3 id="GraphRAG"><a href="#GraphRAG" class="headerlink" title="GraphRAG"></a>GraphRAG</h3><p>多个文档构建知识图谱，如根据簇摘要合并成全局答案</p>
+<h2 id="索引"><a href="#索引" class="headerlink" title="索引"></a>索引</h2><h3 id="Vector-Search"><a href="#Vector-Search" class="headerlink" title="Vector Search"></a>Vector Search</h3><p>一次检索要返回 top-K 个文本块向量，暴力搜索的话需要 O(N × d)。</p>
+<p>常用：</p>
+<ol>
+<li><p>ANN 近似最近邻算法：倒排索引</p>
+</li>
+<li><p>HNSW 分层可导航小世界图</p>
+<ol>
+<li>所有向量放在第0 层，越往上走每层样本越少</li>
+<li>从顶层开始搜索，如果没找到就贪心地往下层走，每一层都做近邻搜索</li>
+</ol>
+</li>
+</ol>
+<h2 id="检索"><a href="#检索" class="headerlink" title="检索"></a>检索</h2><h3 id="词项重合度"><a href="#词项重合度" class="headerlink" title="词项重合度"></a>词项重合度</h3><p>BM25：类似 TF-IDF。得分来自逆文档频率（有区分度的词，决定哪些词重要）和归一化词频（分母中的 K 越大，出现频率带来的得分越多）。词频饱和能防止某个词主导最终得分。</p>
+<h3 id="向量检索"><a href="#向量检索" class="headerlink" title="向量检索"></a>向量检索</h3><p>DPR（稠密段落检索）：用 BERT 编码后做内积，使用对比学习</p>
+<h3 id="倒数排名融合"><a href="#倒数排名融合" class="headerlink" title="倒数排名融合"></a>倒数排名融合</h3><p>融合不同检索器的排名</p>
+<h2 id="检索指标"><a href="#检索指标" class="headerlink" title="检索指标"></a>检索指标</h2><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>核心含义</th>
+<th>通俗理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hit@k</td>
+<td>前 k 项命中率</td>
+<td>前 k 个结果中，是否至少有一个相关结果？</td>
+</tr>
+<tr>
+<td>Failed@k</td>
+<td>前 k 项失败率</td>
+<td>前 k 个结果中，一个相关结果都没有的概率。</td>
+</tr>
+<tr>
+<td>DCG@k</td>
+<td>折损累积增益</td>
+<td>前 k 个结果的相关性质量如何，同时考虑排名位置。</td>
+</tr>
+<tr>
+<td>nDCG@k</td>
+<td>归一化折损累积增益</td>
+<td>相比最理想的排序，当前排序有多好？</td>
+</tr>
+<tr>
+<td>MRR@k</td>
+<td>平均倒数排名</td>
+<td>第一个相关结果排得有多靠前？</td>
+</tr>
+<tr>
+<td>Recall@k</td>
+<td>前 k 项召回率</td>
+<td>所有相关结果中，有多少被前 k 项找到了？</td>
+</tr>
+</tbody></table>
+<h2 id="Agentic-RAG"><a href="#Agentic-RAG" class="headerlink" title="Agentic RAG"></a>Agentic RAG</h2><ol>
+<li>检索还是直接回答</li>
+<li>是否需要额外信息</li>
+<li>结果是否足够好，可以停止了</li>
+</ol>
+<h3 id="Self-RAG"><a href="#Self-RAG" class="headerlink" title="Self-RAG"></a>Self-RAG</h3><p>加入特殊反思 token</p>
+<h3 id="CRAG"><a href="#CRAG" class="headerlink" title="CRAG"></a>CRAG</h3><p>在检索器和生成器之间放一个评估器，让其根据检索成果打分，再选择行动</p>
+<h3 id="Search-R1"><a href="#Search-R1" class="headerlink" title="Search-R1"></a>Search-R1</h3><p>通过深度思考，让 Agent 自动检索</p>
+<h2 id="RAG-的问题"><a href="#RAG-的问题" class="headerlink" title="RAG 的问题"></a>RAG 的问题</h2><p><img src="/2026/12/19/CS329Z/image-20261209213117657.png" alt="image-20261209213117657"></p>
+<p>检索失效：</p>
+<ol>
+<li>没有找到正确证据</li>
+<li>嵌入表示和离线文档严重过时</li>
+<li>搜索到了不该访问的内容</li>
+</ol>
+<p>lost in the middle：中间位置的文档检索效果不好</p>
+<p>大海捞针测试（Needle in a Haystack）：</p>
+<p>刚读过的地方和开头性能好，但是中间部分不好。</p>
+<h1 id="第四章-工具使用"><a href="#第四章-工具使用" class="headerlink" title="第四章 工具使用"></a>第四章 工具使用</h1><p>可以把工具看作一个函数接口，指向一个在外部运行的计算机程序。语言模型要使用工具，就生成函数调用并传入实参。</p>
+<h2 id="Toolformer"><a href="#Toolformer" class="headerlink" title="Toolformer"></a>Toolformer</h2><p>给每个真实句子加上带 API 调用的增强格式，然后在上面微调一个模型</p>
+<p>如何训练：通过比较调用工具前后的交叉熵变化，自动筛选出真正能够帮助模型预测后续内容的 API 调用</p>
+<h2 id="Toolken"><a href="#Toolken" class="headerlink" title="Toolken"></a>Toolken</h2><p>训练一个特殊 token “toolken” 来触发工具</p>
+<h2 id="多跳工具调用"><a href="#多跳工具调用" class="headerlink" title="多跳工具调用"></a>多跳工具调用</h2><p>多跳工具调用（多个工具连续调用）是个很有挑战性的问题</p>
+<p>检索感知训练：在指令微调过程中同时引入正确和错误的检索结果，目标是让模型先学会分辨哪些检索是正确的，哪些是错误的</p>
+<p>把生成的调用解析成一棵语法树</p>
+<h2 id="MCP"><a href="#MCP" class="headerlink" title="MCP"></a>MCP</h2><p>Human-facing：REST API（例如 <code>GET /v1/weather?city=SF</code>，人很容易读懂）</p>
+<p>Function Calling：函数调用（JSON 格式，工具更新时要重写 schema，扩展性不太好）</p>
+<p>MCP：模型上下文协议，为生态而设计。服务器对外提供自己的工具，通过 <code>tools/list</code> 发现工具，再通过 <code>tools/call</code> 调用工具</p>
+<h2 id="工具使用数据集与评估"><a href="#工具使用数据集与评估" class="headerlink" title="工具使用数据集与评估"></a>工具使用数据集与评估</h2><p>BFCL、t-Bench</p>
+<p>Pass^k：在 n 次里试 k 次，要求这 k 次全部成功</p>
+<h1 id="第五章-AI-Agent-工程"><a href="#第五章-AI-Agent-工程" class="headerlink" title="第五章 AI Agent 工程"></a>第五章 AI Agent 工程</h1><p>可观测性：观察正在发生的事情，看 trace 有没有报错之类的，把这些呈现给你</p>
+<p>可靠性：保证系统崩溃后能重新上线</p>
+<h2 id="DSPy"><a href="#DSPy" class="headerlink" title="DSPy"></a>DSPy</h2><ul>
+<li><p><strong>Signatures（签名）</strong>：定义模型的输入&#x2F;输出约定（Input&#x2F;Output Contracts）。</p>
+<p>用 adapter 进行限制</p>
+<p>可以写成一个类，定义输入和输出。比如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ExtractEvent</span>(dspy.Signature):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;Extract event details from an email.&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    email: <span class="built_in">str</span> = dspy.InputField()</span><br><span class="line"></span><br><span class="line">    event_name: <span class="built_in">str</span> | <span class="literal">None</span> = dspy.OutputField()</span><br><span class="line">    date: dt.date | <span class="literal">None</span> = dspy.OutputField()</span><br><span class="line">    start: dt.time | <span class="literal">None</span> = dspy.OutputField(</span><br><span class="line">        desc=<span class="string">&quot;24-hour clock&quot;</span></span><br><span class="line">    )</span><br><span class="line">    duration_minutes: <span class="built_in">int</span> | <span class="literal">None</span> = dspy.OutputField(</span><br><span class="line">        desc=<span class="string">&quot;duration of the event in minutes, if known&quot;</span></span><br><span class="line">    )</span><br></pre></td></tr></table></figure>
+
+<p>DSPy 会根据变量名、类型名以及描述（如果有）来判断要找什么。一些细节会由 optimizer 自行处理。</p>
+<p>把 Signature 转换成 Prompt 是由确定性算法完成的</p>
+</li>
+<li><p><strong>Modules（模块）</strong>：组合不同组件，并指定如何完成 Signature 所定义的任务。</p>
+<ul>
+<li><code>dspy.Predict</code>：预测模块</li>
+<li><code>dspy.ChainOfThought</code>：思维链模块</li>
+<li><code>dspy.BestOfN</code>：多次生成并选择最优结果的模块</li>
+<li>等等。</li>
+</ul>
+</li>
+<li><p><strong>Optimizers（优化器）</strong>：根据给定的数据集和评估指标，优化程序的 Prompt 或模型权重，从而提升程序表现。</p>
+<p>设置一个指标，划分 train 和 test，然后 optimizer 会优化 Prompt。</p>
+</li>
+<li><p><strong>DSPy 提供了内置模块</strong>，使 Agent 能够完成 Signature 所定义的任务。</p>
+<ul>
+<li><code>dspy.ReAct</code>：基于推理与行动（Reasoning and Acting）的模块。</li>
+<li><code>dspy.RLM</code>：递归语言模型。</li>
+</ul>
+</li>
+</ul>
+<h2 id="LangGraph"><a href="#LangGraph" class="headerlink" title="LangGraph"></a>LangGraph</h2><p>图编排 → 用状态机的思路思考问题，更容易做可观测性，而且比较稳健。</p>
+<p>state：整个图共享的固定不动的变量</p>
+<ul>
+<li><strong>LangGraph 基于图结构（Graph）和共享状态（Shared State）运行</strong>：整个工作流中的节点围绕同一个共享状态进行协作。</li>
+<li><strong>节点（Nodes）</strong>：从共享状态中读取信息，并将处理结果写入状态。</li>
+<li><strong>边（Edges）</strong>：定义节点之间的控制流（Control Flow），决定工作流如何从一个节点流转到另一个节点。</li>
+<li><strong>条件边（Conditional Edges）</strong>：部分边可以设置条件判断，从而实现工作流的分支执行。</li>
+<li><strong>内置 Agent 创建工具</strong>：LangGraph 提供了内置工具 <code>create_agent</code>，用于创建 Agent。</li>
+</ul>
+<h2 id="工作流与框架"><a href="#工作流与框架" class="headerlink" title="工作流与框架"></a>工作流与框架</h2><h3 id="工作流"><a href="#工作流" class="headerlink" title="工作流"></a>工作流</h3><p>工作流将模型调用、工具和程序逻辑组合起来，构建一个更完整、更复杂的 AI 系统。</p>
+<h3 id="框架"><a href="#框架" class="headerlink" title="框架"></a>框架</h3><p>不同框架采用不同的方式组织和构建 AI 工作流：</p>
+<ul>
+<li><strong>DSPy</strong>：使用 Signatures（签名）和 Modules（模块）。</li>
+<li><strong>LangGraph</strong>：使用 State（状态）、Nodes（节点）和 Edges（边）。</li>
+</ul>
+<h3 id="控制流设计"><a href="#控制流设计" class="headerlink" title="控制流设计"></a>控制流设计</h3><p>我们需要自行设计工作流的控制流程，并决定在哪些环节由模型进行决策。</p>
+<h3 id="系统优化"><a href="#系统优化" class="headerlink" title="系统优化"></a>系统优化</h3><p>系统性能的提升需要依赖数据和评估。</p>
+<p>DSPy 通过 Optimizers（优化器）将这一优化过程显式化，从而实现对 Prompt 或模型权重的优化。</p>
+<h2 id="Agent-Harness"><a href="#Agent-Harness" class="headerlink" title="Agent Harness"></a>Agent Harness</h2><p>好的 Harness 要在任务成功率、成本、延迟和用户控制程度之间取得平衡</p>
+<p>Mini SWE-Agent：轻量级软件工程 Agent，仅使用 Bash 工具执行命令。采用线性历史记录，每次命令独立执行，不保留 Shell 会话状态。</p>
+<p>OpenHands：采用事件驱动机制，将每一步操作保存为 JSON 文件；使用持久化终端（tmux）保留环境状态，并通过重复操作检测避免陷入死循环。</p>
+<p>Pi Agent：极简 Agent，仅提供 Read、Write、Edit、Bash 四种工具。采用树状历史记录，支持从历史消息创建分支，不提供规划模式和子 Agent。</p>
+<p>OpenClaw：支持持续运行的 Agent，通过 Heartbeat 定期唤醒，并使用长期运行的 Gateway 管理多个聊天渠道。通过 Markdown 文件维护身份和记忆，并定期整理长期记忆。</p>
+<h2 id="可观测性框架"><a href="#可观测性框架" class="headerlink" title="可观测性框架"></a>可观测性框架</h2><ul>
+<li>Temporal</li>
+<li>MLflow</li>
+<li>LangSmith：和 LangGraph 相关</li>
+<li>Langfuse</li>
+</ul>
+<h2 id="Agent-工程化"><a href="#Agent-工程化" class="headerlink" title="Agent 工程化"></a>Agent 工程化</h2><ul>
+<li><strong>编排</strong>：保证 Agent 稳定、可靠地运行。</li>
+<li><strong>可观测性</strong>：支持系统调试与运行监控。</li>
+<li><strong>借鉴软件工程</strong>：将软件工程中的最佳实践和工具引入 Agent 工程，同样适用。</li>
+<li><strong>Agent 工程化</strong>：建立评估、监控、持久化执行（Durable Execution）等机制，是简单搭建 Agent 与真正实现 Agent 工程化的关键区别。</li>
+</ul>
+<h3 id="最佳实践"><a href="#最佳实践" class="headerlink" title="最佳实践"></a>最佳实践</h3><ol>
+<li>保持简单：不一定总要构建 Agent 来解决任务，也许构建一个工作流或复合 AI 系统反而更合适</li>
+<li>让失败可观察、可恢复</li>
+<li>跑 Eval：如果 Agent 有特殊需求，应该定制 Eval</li>
+</ol>
+<h1 id="第六章-设计模式"><a href="#第六章-设计模式" class="headerlink" title="第六章 设计模式"></a>第六章 设计模式</h1><h2 id="工作流与-Agent-的区别"><a href="#工作流与-Agent-的区别" class="headerlink" title="工作流与 Agent 的区别"></a>工作流与 Agent 的区别</h2><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>Workflows（工作流）</th>
+<th>Agents（智能体）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>控制流</td>
+<td>由代码控制</td>
+<td>由 LLM 控制</td>
+</tr>
+<tr>
+<td>自适应能力</td>
+<td>固定的程序分支、路由和循环</td>
+<td>根据观察到的信息自主选择下一步行动</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>具有明确、可重复执行结构的任务</td>
+<td>需要探索和灵活决策的任务</td>
+</tr>
+<tr>
+<td>示例</td>
+<td>客服工单分类 → 检索相关政策 → 自动生成回复</td>
+<td>利用工具调查并解决客服工单中的问题</td>
+</tr>
+</tbody></table>
+<p><strong>实际系统通常会将 Workflows 和 Agents 结合使用。</strong></p>
+<h2 id="工作流设计模式"><a href="#工作流设计模式" class="headerlink" title="工作流设计模式"></a>工作流设计模式</h2><ul>
+<li><strong>Prompt Chaining（提示链）</strong>：将复杂问题拆解为多个较小的步骤，按顺序逐步完成。</li>
+<li><strong>Routing（路由）</strong>：根据任务类型，将任务分配给合适的 LLM 处理。</li>
+<li><strong>Parallelization（并行化）</strong>：将任务分配给多个线程或执行单元，并行完成。</li>
+<li><strong>Orchestrator-Workers（编排器-工作者）</strong>：由编排器识别和拆分子任务，再分派给不同的工作者执行。</li>
+<li><strong>Evaluator-Optimizer（评估器-优化器）</strong>：先生成结果，再进行评估和反馈，根据反馈不断迭代优化输出。</li>
+</ul>
+<p>Archon：一个面向 <strong>Inference-Time Techniques（推理时技术）的自动化架构搜索框架</strong>，旨在自动寻找不同 LLM 推理组件的最佳组合，以提升模型在特定任务上的表现。</p>
+<ul>
+<li><strong>工作流比 Agent 更容易复现和调试</strong>，执行过程更加明确、可控。</li>
+<li><strong>实际应用中的工作流通常更加复杂</strong>，往往是由多个基础组件组合而成的综合工作流。</li>
+</ul>
+<h2 id="Agent-设计模式"><a href="#Agent-设计模式" class="headerlink" title="Agent 设计模式"></a>Agent 设计模式</h2><h3 id="ReAct"><a href="#ReAct" class="headerlink" title="ReAct"></a>ReAct</h3><p>Reason + Act → Agent 版的思维链</p>
+<p>后训练能让模型更擅长 ReAct（或者说，更擅长不同的 Agent 架构）</p>
+<h3 id="Reflexion"><a href="#Reflexion" class="headerlink" title="Reflexion"></a>Reflexion</h3><p>将评估结果转化为反思或“记忆”，作为上下文提供给执行任务的 LLM（Actor），使其能够基于过去的经验优化后续行动。</p>
+<p>历史轨迹和反思同样重要</p>
+<p>现在的强模型在推理时就会自我纠正，所以可能不需要额外加一步自我反思</p>
+<p>理想情况下，做项目先搭好基准、Eval 和数据集，再让系统在这个基础上演化</p>
+<h3 id="CodeAct"><a href="#CodeAct" class="headerlink" title="CodeAct"></a>CodeAct</h3><p>直接生成代码作为动作，把工具设成环境里可以调用的函数</p>
+<h3 id="先规划再执行（Planning-then-Executing）"><a href="#先规划再执行（Planning-then-Executing）" class="headerlink" title="先规划再执行（Planning then Executing）"></a>先规划再执行（Planning then Executing）</h3><p><strong>ReWOO</strong>：不等观察结果就先做推理。提前规划好要调哪些工具、按什么顺序调，以及把哪个工具的输出作为另一个工具的输入</p>
+<p><strong>LLMCompiler</strong>：把 LLM 作为程序执行的一部分，将工具调用编排成一个有向无环图（DAG），让一些步骤能并行运行</p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><ul>
+<li><strong>ReAct</strong>：先推理，再行动，有助于提高 Agent 的决策能力。</li>
+<li><strong>Reflexion</strong>：将自我反思融入推理过程，从历史经验中总结教训，改进后续行动。</li>
+<li><strong>CodeAct</strong>：使用代码作为 Agent 执行行动的主要形式。</li>
+<li><strong>ReWOO &#x2F; LLMCompiler</strong>：当前工作流编译主要通过并行调用工具实现，但任务规划仍然十分重要。</li>
+<li><strong>子 Agent 编排</strong>：有时仍然需要使用工作流对多个子 Agent 进行组织和调度。</li>
+</ul>
+<h2 id="上下文管理（Context-Management）"><a href="#上下文管理（Context-Management）" class="headerlink" title="上下文管理（Context Management）"></a>上下文管理（Context Management）</h2><h3 id="聚焦上下文"><a href="#聚焦上下文" class="headerlink" title="聚焦上下文"></a>聚焦上下文</h3><ul>
+<li>在上下文窗口（Context Window）中，只保留当前任务所必需的信息。</li>
+<li>不需要将完整的历史记录全部放入上下文。</li>
+<li>过多的信息会造成上下文膨胀（Context Bloat），影响模型处理效率。</li>
+</ul>
+<h3 id="保持连续性"><a href="#保持连续性" class="headerlink" title="保持连续性"></a>保持连续性</h3><ul>
+<li>通过管理上下文，持续保留任务的需求、目标、约束条件和当前进度等关键信息。</li>
+<li>在实际应用中，还需要尽可能保留 KV Cache（键值缓存），减少重复计算。</li>
+</ul>
+<h3 id="持续性事件日志（OpenHands）"><a href="#持续性事件日志（OpenHands）" class="headerlink" title="持续性事件日志（OpenHands）"></a>持续性事件日志（OpenHands）</h3><p>事件流：一串带标签的对象，每个对象都记录了事件的来源、内容，还有怎么渲染给 Agent 看</p>
+<p><strong>处理流程</strong></p>
+<p>事件列表 → 筛选可转换为 LLM 输入的事件 → 按 <code>llm_response_id</code> 对操作事件分组 → 转换为消息 → 输入 LLM</p>
+<p><strong>核心特点</strong></p>
+<ul>
+<li><strong>完整记录历史</strong>：所有事件都按照实际发生的情况保存，即使 LLM 输入需要调整，原始事件记录也不会改变。事件日志采用不可变的追加模式（Immutable &#x2F; Append-only）。</li>
+<li><strong>动态重建上下文</strong>：每次调用 LLM 时，都根据事件日志重新构建模型输入。</li>
+<li><strong>支持外部监控</strong>：事件日志可以提供 Hooks（钩子），让外部观察者监控系统状态。</li>
+</ul>
+<h3 id="记忆卸载（MemGPT）"><a href="#记忆卸载（MemGPT）" class="headerlink" title="记忆卸载（MemGPT）"></a>记忆卸载（MemGPT）</h3><p>将信息存储到记忆或文件中，可以释放上下文窗口空间，从而对上下文进行精简。</p>
+<h3 id="上下文压缩"><a href="#上下文压缩" class="headerlink" title="上下文压缩"></a>上下文压缩</h3><ul>
+<li><strong>总结历史过程</strong>：让 LLM 对之前的推理、行动和观察（Observation）记录进行总结。</li>
+<li><strong>压缩历史记录</strong>：用更少的 Token 表示历史上下文，减少上下文占用。</li>
+<li><strong>Agent 自主压缩</strong>：让 Agent 自主决定如何进行上下文压缩，可能会带来更好的效果。</li>
+</ul>
+<h3 id="观察掩蔽"><a href="#观察掩蔽" class="headerlink" title="观察掩蔽"></a>观察掩蔽</h3><ul>
+<li><strong>直接截断历史观察</strong>：不必让 LLM 将整个上下文压缩成摘要，也可以直接截断较早的观察记录，减少上下文占用。</li>
+<li><strong>适用场景</strong>：特别适用于编程 Agent，因为代码执行结果、终端输出等观察信息往往非常长。</li>
+<li><strong>缺点</strong>：KV Cache 更容易失效</li>
+</ul>
+<h3 id="上下文隔离"><a href="#上下文隔离" class="headerlink" title="上下文隔离"></a>上下文隔离</h3><ul>
+<li>子 Agent</li>
+<li>渐进式披露</li>
+</ul>
+<p>以上这些上下文管理方式可以搭配使用</p>
+<h2 id="Pi"><a href="#Pi" class="headerlink" title="Pi"></a>Pi</h2><ul>
+<li><strong>极简设计</strong>：Pi 被设计为一个极简的 Agent 运行框架（Minimalist Harness）。</li>
+<li><strong>社区扩展</strong>：社区已经开发了多种扩展功能。</li>
+<li><strong>默认工具</strong>：Bash（命令执行）、Read（读取）、Write（写入）和 Edit（编辑）。</li>
+<li><strong>Agent 架构</strong>：Pi 属于 ReAct（推理与行动）风格的 Agent。</li>
+<li><strong>上下文管理</strong>：通过事件日志、渐进式信息披露和上下文压缩实现。</li>
+<li><strong>安全机制</strong>：Pi 本身没有内置安全防护机制。</li>
+</ul>
+<h1 id="第七章-Agent-记忆架构"><a href="#第七章-Agent-记忆架构" class="headerlink" title="第七章 Agent 记忆架构"></a>第七章 Agent 记忆架构</h1><p>没有记忆，Agent 就会忘掉操作流程、已有知识和任务进度。</p>
+<p>有了记忆，Agent 的交互更人性化，还能从经验中学习，保持任务状态。</p>
+<h2 id="记忆类型"><a href="#记忆类型" class="headerlink" title="记忆类型"></a>记忆类型</h2><h3 id="CoALA"><a href="#CoALA" class="headerlink" title="CoALA"></a>CoALA</h3><ul>
+<li><strong>工作记忆</strong>：上下文窗口</li>
+<li><strong>情景记忆</strong>：执行任务的过程</li>
+<li><strong>语义记忆</strong>：关于用户的知识，还有一些通用知识</li>
+<li><strong>程序性记忆</strong>：Agent 的技能</li>
+</ul>
+<h3 id="参数化记忆和上下文记忆"><a href="#参数化记忆和上下文记忆" class="headerlink" title="参数化记忆和上下文记忆"></a>参数化记忆和上下文记忆</h3><p>参数化记忆更适合存储通用知识和程序性记忆。</p>
+<h2 id="记忆怎么存"><a href="#记忆怎么存" class="headerlink" title="记忆怎么存"></a>记忆怎么存</h2><p>设计记忆架构时要考虑几个问题：存什么、什么时候存、什么时候检索、怎么存。</p>
+<ul>
+<li><strong>文件系统</strong>：自带层级结构</li>
+<li><strong>数据库</strong></li>
+<li><strong>知识图谱</strong></li>
+</ul>
+<h2 id="记忆管理模式"><a href="#记忆管理模式" class="headerlink" title="记忆管理模式"></a>记忆管理模式</h2><h3 id="从经验中学习操作流程"><a href="#从经验中学习操作流程" class="headerlink" title="从经验中学习操作流程"></a>从经验中学习操作流程</h3><p>从经验中学习技能（Skills），形成程序性记忆。</p>
+<p>局限：动态环境下需要修改已有记忆，这种方式适应性比较差。</p>
+<h3 id="分层记忆"><a href="#分层记忆" class="headerlink" title="分层记忆"></a>分层记忆</h3><p>用工具来操作记忆。</p>
+<p>MemoryOS 把记忆分为短期、中期和长期三层。</p>
+<h3 id="反思式记忆巩固"><a href="#反思式记忆巩固" class="headerlink" title="反思式记忆巩固"></a>反思式记忆巩固</h3><p>把反思也存入记忆。</p>
+<h3 id="记忆维护"><a href="#记忆维护" class="headerlink" title="记忆维护"></a>记忆维护</h3><ul>
+<li><strong>睡眠期计算</strong>：在 Agent 不工作的时候进行推理、反思和提问。难点在于选哪些内容来推理</li>
+<li><strong>记忆整合</strong>：把记忆整理成方便推理的格式</li>
+</ul>
+<p><strong>A-Mem</strong>：由专门的 Agent 管理记忆，决定存哪些内容，在记忆之间建立关联，让记忆不断演化。</p>
+<p><strong>Mem0</strong>：实体抽取和关系生成</p>
+<h3 id="四种记忆管理模式对比"><a href="#四种记忆管理模式对比" class="headerlink" title="四种记忆管理模式对比"></a>四种记忆管理模式对比</h3><table>
+<thead>
+<tr>
+<th>记忆模式</th>
+<th>存储内容</th>
+<th>写入时机</th>
+<th>读取时机</th>
+<th>主要权衡</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>从经验中学习操作流程</td>
+<td>可复用的代码、工作流和操作流程</td>
+<td>获得有价值的执行轨迹后，或通过离线归纳</td>
+<td>遇到类似任务时</td>
+<td>复用可以节省精力，但操作流程可能过时</td>
+</tr>
+<tr>
+<td>分层记忆</td>
+<td>精简的活跃信息和外部存储的详细信息</td>
+<td>新信息到来或上下文压力增大时</td>
+<td>持续读取活跃记忆，按需访问外部记忆</td>
+<td>减少上下文占用，但需要可靠的记忆管理机制</td>
+</tr>
+<tr>
+<td>反思式记忆巩固</td>
+<td>从经验中总结出的教训和高层次推断</td>
+<td>收到反馈或积累一定的观察结果后</td>
+<td>进行相关推理和规划时</td>
+<td>提高复用性，但可能产生缺乏依据的结论</td>
+</tr>
+<tr>
+<td>记忆维护</td>
+<td>更新后的事实、关联关系、索引和信息表示</td>
+<td>获得新证据、插入新记忆或后台维护时</td>
+<td>通过维护后的记忆库读取</td>
+<td>改善记忆组织，但增加计算开销，也可能丢失信息</td>
+</tr>
+</tbody></table>
+<h2 id="记忆评估"><a href="#记忆评估" class="headerlink" title="记忆评估"></a>记忆评估</h2><p>评估任务要真实、可验证、有挑战性，还要涉及长上下文。</p>
+<ul>
+<li><strong>LoCoMo</strong>：模拟 Agent 之间的对话。发现即使检索到了正确的记忆，也不一定能用好</li>
+<li><strong>PersonaMem</strong>：先生成用户人设，再从人设库里抽取</li>
+<li><strong>LongMemEval-v2</strong>：网页 Agent</li>
+<li><strong>MemoryArena</strong></li>
+</ul>
+<h2 id="挑战和开放问题"><a href="#挑战和开放问题" class="headerlink" title="挑战和开放问题"></a>挑战和开放问题</h2><ol>
+<li><strong>记住什么，遗忘什么</strong>：创建记忆时，很难判断这些信息在未来是否还有用</li>
+<li><strong>信任、隐私和用户控制</strong>：记忆可能成为攻击 Agent 的途径，同时用户记忆也涉及隐私问题</li>
+<li><strong>正确使用记忆</strong>：不恰当地使用记忆可能导致过度个性化（Over-personalization）</li>
+</ol>
+<h1 id="第八章-多智能体系统"><a href="#第八章-多智能体系统" class="headerlink" title="第八章 多智能体系统"></a>第八章 多智能体系统</h1><p>多智能体系统（MAS）：多个 Agent 共同解决一个任务。</p>
+<p>设计多智能体系统时需要考虑<strong>编排</strong>、<strong>通信</strong>和<strong>协调</strong>。</p>
+<h2 id="单智能体与多智能体"><a href="#单智能体与多智能体" class="headerlink" title="单智能体与多智能体"></a>单智能体与多智能体</h2><h3 id="多智能体系统的优势"><a href="#多智能体系统的优势" class="headerlink" title="多智能体系统的优势"></a>多智能体系统的优势</h3><ol>
+<li><strong>并行执行</strong>：可以同时处理相互独立的子任务</li>
+<li><strong>专业化分工</strong>：根据不同职责，为每个 Agent 定制指令、模型和工具</li>
+<li><strong>上下文聚焦</strong>：每个 Agent 只需要关注与自身任务相关的信息</li>
+<li><strong>更广泛的探索</strong>：可以同时探索不同的信息来源、假设和解决方案</li>
+</ol>
+<h3 id="多智能体系统的缺点"><a href="#多智能体系统的缺点" class="headerlink" title="多智能体系统的缺点"></a>多智能体系统的缺点</h3><ol>
+<li><strong>协调开销</strong>：任务分配、消息传递和结果整合都需要消耗时间和 Token</li>
+<li><strong>信息丢失</strong>：任务交接时可能遗漏其他 Agent 所需要的上下文</li>
+<li><strong>行动冲突</strong>：不同 Agent 可能重复工作、违反约定或者覆盖彼此的修改</li>
+<li><strong>错误传播</strong>：一个 Agent 的错误可能误导其他 Agent</li>
+<li><strong>工程复杂度高</strong>：需要维护和调试更多的角色、Prompt、接口以及交互逻辑</li>
+</ol>
+<h3 id="单智能体与多智能体的区别"><a href="#单智能体与多智能体的区别" class="headerlink" title="单智能体与多智能体的区别"></a>单智能体与多智能体的区别</h3><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>单智能体（SAS）</th>
+<th>多智能体（MAS）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>适用任务</td>
+<td>决策之间高度关联，需要共享上下文</td>
+<td>子任务可以拆分，或者职责划分明确</td>
+</tr>
+<tr>
+<td>上下文管理</td>
+<td>在一个 Agent 循环中统一管理上下文</td>
+<td>每个 Agent 有自己的上下文，选择性地共享信息</td>
+</tr>
+<tr>
+<td>专业化分工</td>
+<td>同一个 Agent 切换不同的策略和工具</td>
+<td>不同 Agent 可以使用不同的 Prompt、模型、工具和权限</td>
+</tr>
+<tr>
+<td>并行能力</td>
+<td>可以并行执行相互独立的工具调用</td>
+<td>可以并行执行不同 Agent 的工作流</td>
+</tr>
+<tr>
+<td>协调与成本</td>
+<td>任务交接少，协调开销较低</td>
+<td>消息传递、状态同步和结果整合会带来额外开销</td>
+</tr>
+</tbody></table>
+<h3 id="什么时候用单智能体，什么时候用多智能体？"><a href="#什么时候用单智能体，什么时候用多智能体？" class="headerlink" title="什么时候用单智能体，什么时候用多智能体？"></a>什么时候用单智能体，什么时候用多智能体？</h3><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>单智能体（SAS）</th>
+<th>多智能体（MAS）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务依赖</td>
+<td>各步骤之间高度依赖</td>
+<td>子任务相对独立，可以并行推进</td>
+</tr>
+<tr>
+<td>状态同步</td>
+<td>高度依赖共享状态，需要频繁同步</td>
+<td>只需要少量同步</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>不同任务所需的上下文重叠较多</td>
+<td>可以拆分成多个相对独立的上下文</td>
+</tr>
+<tr>
+<td>任务分工</td>
+<td>难以明确划分职责</td>
+<td>可以独立分工，最后整合结果</td>
+</tr>
+<tr>
+<td>性能需求</td>
+<td>已经满足质量、成本和延迟要求</td>
+<td>可以通过并行、专业化分工或独立审查解决现有瓶颈</td>
+</tr>
+</tbody></table>
+<p><strong>建议</strong>：先搭建一个足够强的单智能体作为 Baseline，再有针对性地增加 Agent，评估收益是否大于协调成本。</p>
+<h2 id="多智能体编排"><a href="#多智能体编排" class="headerlink" title="多智能体编排"></a>多智能体编排</h2><h3 id="四种编排模式"><a href="#四种编排模式" class="headerlink" title="四种编排模式"></a>四种编排模式</h3><table>
+<thead>
+<tr>
+<th>编排模式</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>独立式（Independent）</td>
+<td>各个 Agent 独立工作，互不通信</td>
+</tr>
+<tr>
+<td>中心化（Centralized）</td>
+<td>由编排器（Orchestrator）统一分配任务</td>
+</tr>
+<tr>
+<td>去中心化（Swarm）</td>
+<td>各个 Agent 自主领取任务，彼此直接通信</td>
+</tr>
+<tr>
+<td>混合式（Hybrid）</td>
+<td>由编排器统一分配任务，但各个 Agent 之间可以直接通信</td>
+</tr>
+</tbody></table>
+<p><strong>独立式</strong></p>
+<p>每个 Agent 独立工作，最后再汇总结果。好处是可以并行，缺点是 Agent 之间没有通信。</p>
+<p><strong>中心化</strong></p>
+<p>由一个编排器统一调派其他 Agent。</p>
+<p><strong>去中心化</strong></p>
+<ul>
+<li>Agent 可以创建子 Agent</li>
+<li>所有 Agent 都可以通过共享消息板或通信频道相互交流（All-to-All Communication）</li>
+<li>适合大规模的独立探索与发现</li>
+</ul>
+<p><strong>混合式</strong></p>
+<p>编排器负责分配任务，子 Agent 之间可以在一定限制下直接交流。</p>
+<p><img src="/2026/12/19/CS329Z/image-20261213200240955.png" alt="image-20261213200240955"></p>
+<h3 id="动态多智能体架构"><a href="#动态多智能体架构" class="headerlink" title="动态多智能体架构"></a>动态多智能体架构</h3><p>也可以根据特定领域的需求，动态组建 Agent 团队或调整系统架构。</p>
+<p>DyLAN：动态决定调用哪几个专家 Agent</p>
+<h2 id="多智能体通信"><a href="#多智能体通信" class="headerlink" title="多智能体通信"></a>多智能体通信</h2><h3 id="AutoGen-的聊天模式"><a href="#AutoGen-的聊天模式" class="headerlink" title="AutoGen 的聊天模式"></a>AutoGen 的聊天模式</h3><ol>
+<li><strong>顺序式（Sequential）</strong>：Agent 之间先进行交流，再将任务交给下一个团队执行下一步</li>
+<li><strong>嵌套式（Nested）</strong>：子 Agent 直接与各自的管理者通信</li>
+<li><strong>群聊式（Group Chat）</strong>：同一组内的 Agent 共享上下文</li>
+<li><strong>层级式（Hierarchical Chat）</strong>：所有子 Agent 都与编排器通信</li>
+</ol>
+<h3 id="OpenAI-Agents-SDK"><a href="#OpenAI-Agents-SDK" class="headerlink" title="OpenAI Agents SDK"></a>OpenAI Agents SDK</h3><h4 id="任务交接（Handoff）"><a href="#任务交接（Handoff）" class="headerlink" title="任务交接（Handoff）"></a>任务交接（Handoff）</h4><ol>
+<li><strong>控制权转移</strong>：接收任务的 Agent 接管控制权，继续与用户交互</li>
+<li><strong>上下文传递</strong>：将相关的对话历史和任务细节一并传递给下一个 Agent</li>
+<li><strong>适用场景</strong>：需要由某个专业 Agent 直接与用户交互，并负责后续任务</li>
+</ol>
+<h4 id="将-Agent-作为工具（Agents-as-Tools）"><a href="#将-Agent-作为工具（Agents-as-Tools）" class="headerlink" title="将 Agent 作为工具（Agents as Tools）"></a>将 Agent 作为工具（Agents as Tools）</h4><ol>
+<li><strong>调用方保留控制权</strong>：向专业 Agent 发送一个范围明确的任务和经过筛选的上下文</li>
+<li><strong>返回结果</strong>：专业 Agent 返回答案或产物，由调用方继续执行后续任务</li>
+<li><strong>适用场景</strong>：需要由一个 Agent 整合多个专业 Agent 的结果，并统一向用户给出最终答复</li>
+</ol>
+<h3 id="共享消息板"><a href="#共享消息板" class="headerlink" title="共享消息板"></a>共享消息板</h3><ul>
+<li><strong>MetaGPT</strong>：每个 Agent 都有自己的 Profile，可以在消息板上读写消息，也可以订阅用户</li>
+<li>Hugging Face 事件</li>
+<li>MoltBook</li>
+</ul>
+<h3 id="Agent2Agent-协议（A2A）"><a href="#Agent2Agent-协议（A2A）" class="headerlink" title="Agent2Agent 协议（A2A）"></a>Agent2Agent 协议（A2A）</h3><p>对 Agent 的发现、消息传递和产物共享进行标准化。</p>
+<h2 id="多智能体协调"><a href="#多智能体协调" class="headerlink" title="多智能体协调"></a>多智能体协调</h2><h3 id="协调基础设施"><a href="#协调基础设施" class="headerlink" title="协调基础设施"></a>协调基础设施</h3><ol>
+<li><strong>任务清单</strong>：跟踪任务计划和执行进度</li>
+<li><strong>共享记忆</strong>：让各个 Agent 能够利用整个多智能体系统的历史经验</li>
+<li><strong>工作树隔离（Worktree Isolation）</strong>：为每个 Agent 提供独立、干净的工作环境</li>
+</ol>
+<h3 id="任务清单（Task-Ledger）"><a href="#任务清单（Task-Ledger）" class="headerlink" title="任务清单（Task Ledger）"></a>任务清单（Task Ledger）</h3><p>类似待办清单，可以查看哪些任务已经执行了，决定接下来跑什么，也支持从中断处恢复。</p>
+<ul>
+<li><strong>Magentic-One</strong>：编排器维护任务清单，跟踪任务计划和待分配给各个 Worker Agent 的工作</li>
+<li><strong>Symphony</strong>：将 Issue 跟踪系统变成 Agent 编排器，持续监控 Issue，把符合条件的任务分配给不同的编程 Agent，让它们在各自独立的工作空间中执行</li>
+</ul>
+<h3 id="共享记忆架构（G-Memory）"><a href="#共享记忆架构（G-Memory）" class="headerlink" title="共享记忆架构（G-Memory）"></a>共享记忆架构（G-Memory）</h3><ul>
+<li><strong>洞察图谱（Insight Graph）</strong>：存储反思与经验总结</li>
+<li><strong>查询图谱（Query Graph）</strong>：作为情景任务索引，用于检索历史任务</li>
+<li><strong>交互图谱（Interaction Graph）</strong>：存储情景记忆，记录具体的交互过程</li>
+</ul>
+<h3 id="工作树隔离"><a href="#工作树隔离" class="headerlink" title="工作树隔离"></a>工作树隔离</h3><ul>
+<li><strong>问题</strong>：多个 Agent 同时修改同一个工作目录，容易产生冲突</li>
+<li><strong>工作空间隔离</strong>：给每个 Agent 分配独立的工作目录和 Git 分支</li>
+<li><strong>统一整合</strong>：合并各个 Agent 完成的修改，解决冲突，并对合并后的结果进行测试</li>
+<li><strong>权衡</strong>：隔离可以减少执行过程中的相互干扰，但各个分支的修改可能逐渐产生分歧，增加后续整合成本</li>
+</ul>
+<h3 id="协调模式"><a href="#协调模式" class="headerlink" title="协调模式"></a>协调模式</h3><ol>
+<li><strong>角色分工</strong>：划分不同 Agent 负责的任务</li>
+<li><strong>资源划分</strong>：为不同 Agent 分配独立的资源</li>
+<li><strong>协商</strong>：通过协商制定能够满足双方利益的计划</li>
+</ol>
+<h3 id="涌现的自然协调范式"><a href="#涌现的自然协调范式" class="headerlink" title="涌现的自然协调范式"></a><strong>涌现的自然协调范式</strong></h3><h2 id="失败与挑战"><a href="#失败与挑战" class="headerlink" title="失败与挑战"></a>失败与挑战</h2><h3 id="Why-Do-Multi-Agent-Systems-Fail"><a href="#Why-Do-Multi-Agent-Systems-Fail" class="headerlink" title="Why Do Multi-Agent Systems Fail?"></a>Why Do Multi-Agent Systems Fail?</h3><ol>
+<li><strong>一般性问题</strong>：系统设计缺陷、Agent 之间的交互问题、验证不足</li>
+<li><strong>协调问题</strong>：预期不一致、未履行承诺、沟通不畅</li>
+<li><strong>行为问题</strong>：缺乏多样性、以对抗性的方式解决冲突</li>
+</ol>
+<h3 id="行为问题"><a href="#行为问题" class="headerlink" title="行为问题"></a>行为问题</h3><ul>
+<li>从众（Conformity）</li>
+<li>目标不相容（Incompatible Goals）</li>
+</ul>
+<h3 id="CooperBench"><a href="#CooperBench" class="headerlink" title="CooperBench"></a>CooperBench</h3><h1 id="第九章-优化-AI-智能体"><a href="#第九章-优化-AI-智能体" class="headerlink" title="第九章 优化 AI 智能体"></a>第九章 优化 AI 智能体</h1><p>先用<strong>数据和评估</strong>明确希望系统达到什么目标，再围绕这个目标做优化。</p>
+<h2 id="什么时候值得优化"><a href="#什么时候值得优化" class="headerlink" title="什么时候值得优化"></a>什么时候值得优化</h2><h3 id="适合优化的情况"><a href="#适合优化的情况" class="headerlink" title="适合优化的情况"></a>适合优化的情况</h3><ol>
+<li>已经有适合自己领域的数据和评估体系</li>
+<li>有些需求在 Prompt 或系统设计里很难说清楚，用样例和反馈反而更容易表达<ul>
+<li>有时评估指标设计得好，更能体现真实需求，就可以按这些指标来优化</li>
+</ul>
+</li>
+<li>系统里复杂的组件太多，手动调起来很麻烦</li>
+</ol>
+<h3 id="优化的好处"><a href="#优化的好处" class="headerlink" title="优化的好处"></a>优化的好处</h3><ol>
+<li>提高可靠性</li>
+<li>领域适配</li>
+<li>降低成本和延迟</li>
+<li>从经验中学习</li>
+<li>提高适应性</li>
+</ol>
+<h2 id="上下文优化"><a href="#上下文优化" class="headerlink" title="上下文优化"></a>上下文优化</h2><h3 id="Few-shot-优化"><a href="#Few-shot-优化" class="headerlink" title="Few-shot 优化"></a>Few-shot 优化</h3><ol>
+<li>让模型自己生成推理过程和输出，作为候选示例</li>
+<li>挑出有用的示例放进 Prompt，试试不同的排列顺序</li>
+<li>让模型分析任务和验证集，找出效果最好的指令和示例组合</li>
+</ol>
+<h3 id="反思式优化"><a href="#反思式优化" class="headerlink" title="反思式优化"></a>反思式优化</h3><p>先跑一遍任务，把方案和结果一起丢给 Agent，让它想想哪里需要改，再把改进建议写进 Prompt。</p>
+<p><strong>GEPA</strong> 每轮的做法</p>
+<ol>
+<li>在多个任务上评估候选 Prompt</li>
+<li>选取帕累托前沿（Pareto Frontier）上的 Prompt</li>
+<li>通过变异和合并生成新的候选 Prompt，进入下一轮评估</li>
+</ol>
+<h2 id="权重优化"><a href="#权重优化" class="headerlink" title="权重优化"></a>权重优化</h2><h3 id="三种方法对比"><a href="#三种方法对比" class="headerlink" title="三种方法对比"></a>三种方法对比</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>轨迹来源</th>
+<th>学习信号</th>
+<th>训练目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>监督微调（SFT）</td>
+<td>收集的示范轨迹</td>
+<td>参考 Token 和动作</td>
+<td>最大化示范行为的似然</td>
+</tr>
+<tr>
+<td>强化学习（RL）</td>
+<td>学生模型自行生成的轨迹</td>
+<td>任务奖励</td>
+<td>最大化期望奖励</td>
+</tr>
+<tr>
+<td>同策略蒸馏（On-policy Distillation）</td>
+<td>学生模型自行生成的轨迹</td>
+<td>教师模型基于学生生成的前缀给出的 Token 概率分布</td>
+<td>最小化学生与教师模型在学生生成轨迹上的分布差异</td>
+</tr>
+</tbody></table>
+<h3 id="监督微调（SFT）"><a href="#监督微调（SFT）" class="headerlink" title="监督微调（SFT）"></a>监督微调（SFT）</h3><ul>
+<li>可以通过自举，让模型自己生成推理过程，再用这些示例做微调</li>
+<li>做硬蒸馏时，尽量选一个和学生模型能力相近的教师模型</li>
+</ul>
+<h3 id="强化学习（RL）"><a href="#强化学习（RL）" class="headerlink" title="强化学习（RL）"></a>强化学习（RL）</h3><ul>
+<li>相比 SFT，RL 有时能让模型走得更远，尤其是前沿模型已经找不到更强的老师时</li>
+<li>常见算法有 PPO 和 GRPO</li>
+</ul>
+<h3 id="同策略蒸馏"><a href="#同策略蒸馏" class="headerlink" title="同策略蒸馏"></a>同策略蒸馏</h3><p>学生模型自己生成轨迹。每一步都让教师模型看学生已经生成的内容，再让学生对齐教师对下一个 Token 的预测分布。</p>
+<h2 id="用-Agent-做优化"><a href="#用-Agent-做优化" class="headerlink" title="用 Agent 做优化"></a>用 Agent 做优化</h2><p>Agent 本身就是个不错的优化器，可以用来做<strong>自进化</strong>和<strong>自动化研究</strong>。</p>
+<p>给 Agent 一个能记录结果、提出想法和跑实验的环境，它就能优化大多数软件系统。<strong>最关键的是设计好评估指标和评估体系。</strong></p>
+<h2 id="如何选择优化策略"><a href="#如何选择优化策略" class="headerlink" title="如何选择优化策略"></a>如何选择优化策略</h2><h3 id="优先选择上下文优化"><a href="#优先选择上下文优化" class="headerlink" title="优先选择上下文优化"></a>优先选择上下文优化</h3><ul>
+<li>模型只能通过 API 访问，不支持微调</li>
+<li>系统频繁变化，需要快速、反复优化</li>
+<li>环境交互成本高，Rollout 预算有限</li>
+<li>样本有限时可以优先考虑 GEPA，论文实验中它比 GRPO 需要的 Rollout 次数更少</li>
+</ul>
+<h3 id="优先选择权重优化"><a href="#优先选择权重优化" class="headerlink" title="优先选择权重优化"></a>优先选择权重优化</h3><ul>
+<li>有大量可利用的训练数据</li>
+<li>上下文优化效果不佳，尤其是对 Prompt 不敏感的小模型</li>
+<li>有强大的教师模型，希望通过蒸馏降低成本</li>
+<li>上下文过长，希望将部分能力内化到模型权重中</li>
+</ul>
+<h3 id="结合两种优化方式"><a href="#结合两种优化方式" class="headerlink" title="结合两种优化方式"></a>结合两种优化方式</h3><p>Better Together 论文发现，上下文优化和权重优化可以互补。有时这样交替优化，效果会更好。</p>
+<p><strong>先优化 Prompt → 再优化权重 → 再优化 Prompt</strong></p>
+<h1 id="Guest-Lecture-Terminal-Bench"><a href="#Guest-Lecture-Terminal-Bench" class="headerlink" title="Guest Lecture Terminal-Bench"></a>Guest Lecture Terminal-Bench</h1><p>讲座根本信念：所有数字技术的开发都会逐渐变成归纳式的</p>
+<p><img src="/2026/12/19/CS329Z/image-20261216153021275.png" alt="image-20261216153021275"></p>
+<p>人在技术创造和开发生命周期中的角色正在从规格说明或实现，稍微<strong>转向评测</strong></p>
+<p>harbor：一个构建benchmark的工具</p>
+<h1 id="第十章-AI智能体需要什么数据"><a href="#第十章-AI智能体需要什么数据" class="headerlink" title="第十章 AI智能体需要什么数据"></a>第十章 AI智能体需要什么数据</h1><p>后训练对 Agent 的表现影响很大。</p>
+<h2 id="Agent-数据的类型"><a href="#Agent-数据的类型" class="headerlink" title="Agent 数据的类型"></a>Agent 数据的类型</h2><p>除了文本，Agent 还需要<strong>任务、环境和执行轨迹</strong>。</p>
+<h2 id="数据从哪来"><a href="#数据从哪来" class="headerlink" title="数据从哪来"></a>数据从哪来</h2><p>选择收集方式时，要考虑<strong>成本、真实性、可扩展性</strong>，还要看是否适合自己的领域。</p>
+<ol>
+<li><strong>人工示范</strong>比较真实，但成本高，难以大规模收集</li>
+<li><strong>从互联网和现实世界中挖掘数据</strong>，比如从代码、教程和视频中提取已有的执行轨迹，成本较低</li>
+<li><strong>合成任务</strong>，让模型构建任务</li>
+<li><strong>合成执行轨迹</strong>，让模型生成完成任务的具体步骤</li>
+<li><strong>模拟用户和环境</strong>，让 Agent 在模拟器里反复练习</li>
+</ol>
+<p>合成任务和执行轨迹的成本较低，适合大规模生成。</p>
+<h2 id="数据收集中的风险"><a href="#数据收集中的风险" class="headerlink" title="数据收集中的风险"></a>数据收集中的风险</h2><ul>
+<li>模型可能连模拟器里的错误也一起学了</li>
+<li>数据还可能让模型学到非预期行为，比如奖励欺骗（Reward Hacking）和对 Agent Harness 的过拟合</li>
+</ul>
+<h1 id="第十一章-训练数据的筛选与规模"><a href="#第十一章-训练数据的筛选与规模" class="headerlink" title="第十一章 训练数据的筛选与规模"></a>第十一章 训练数据的筛选与规模</h1><p>生成 Agent 数据的成本很低，<strong>难点在于决定保留哪些数据</strong>。</p>
+<h2 id="训练数据的三类问题"><a href="#训练数据的三类问题" class="headerlink" title="训练数据的三类问题"></a>训练数据的三类问题</h2><ol>
+<li><strong>错误信号</strong>来自有缺陷的验证器，比如 Agent 钻了漏洞也能通过验证</li>
+<li><strong>无效信号</strong>常见于太简单或太难的任务，模型很难从中学到东西</li>
+<li><strong>冗余信号</strong>来自大量重复的数据，提供不了多少新信息</li>
+</ol>
+<h2 id="数据筛选流程"><a href="#数据筛选流程" class="headerlink" title="数据筛选流程"></a>数据筛选流程</h2><p>候选任务 → 有效任务 → 可学习的任务 → 跑 Rollout → 筛选执行轨迹 → 混合训练数据</p>
+<h3 id="任务筛选"><a href="#任务筛选" class="headerlink" title="任务筛选"></a>任务筛选</h3><ol>
+<li>把候选任务都跑一遍，检查任务是否有效</li>
+<li>保留模型有时能完成、有时完不成的任务</li>
+<li>随着模型能力提升，及时更新任务池</li>
+</ol>
+<h3 id="轨迹筛选"><a href="#轨迹筛选" class="headerlink" title="轨迹筛选"></a>轨迹筛选</h3><p>任务通过了，也要看 Agent 是怎么通过的，有没有钻漏洞。失败的轨迹也有学习价值。</p>
+<h3 id="数据混合"><a href="#数据混合" class="headerlink" title="数据混合"></a>数据混合</h3><ul>
+<li>数据量少时，要精细筛选</li>
+<li>数据量大时，更看重规模和多样性</li>
+</ul>
+<h1 id="吴恩达炉边谈话（Fireside-Chat）"><a href="#吴恩达炉边谈话（Fireside-Chat）" class="headerlink" title="吴恩达炉边谈话（Fireside Chat）"></a>吴恩达炉边谈话（Fireside Chat）</h1><h2 id="Agent-工作流与评估"><a href="#Agent-工作流与评估" class="headerlink" title="Agent 工作流与评估"></a>Agent 工作流与评估</h2><p>能不能把 Agent 工作流做好，关键还得看有没有一套严格的错误分析和评估流程。</p>
+<p>快速搭建原型 → 建立黄金集并做严格评估 → 在 CI 中跑回归测试</p>
+<p>快速搭个粗糙的原型很容易，难的是后面的评估和回归测试。</p>
+<h2 id="任务的可验证性"><a href="#任务的可验证性" class="headerlink" title="任务的可验证性"></a>任务的可验证性</h2><p>AI 在可验证的任务上做得更好。遇到没有唯一答案、结果又很难验证的任务，AI 的表现还差不少。</p>
+<h2 id="AI-与学习"><a href="#AI-与学习" class="headerlink" title="AI 与学习"></a>AI 与学习</h2><ul>
+<li>用 AI 聊天机器人来学习，效果很差</li>
+<li>应该多教人们怎么判断任务，判断力和经验都很重要</li>
+<li>LearnVector</li>
+</ul>
+</div><div class="article-licensing box"><div class="licensing-title"><p>斯坦福 CS329Z 学习笔记：AI 智能体工程</p><p><a href="https://mrlaolu.github.io/2026/12/19/CS329Z/">https://mrlaolu.github.io/2026/12/19/CS329Z/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>Mrlaolu</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2026-12-19</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2026-12-19</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a><a class="link-muted mr-2" rel="tag" href="/tags/AI-Agent/">AI Agent</a><a class="link-muted mr-2" rel="tag" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">大语言模型</a></div><!--!--></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/09/26/%E4%BF%9D%E7%A0%94%E5%9B%9E%E5%BF%86%E5%BD%95/"><span class="level-item">27届四非鼠鼠上岸浙软保研回忆录（清华大学工业工程系、国科大杭高院智能学院、南开CMM组、苏大计算机NLP组、天津大学计算机、厦门大学AI院MAC组、浙江大学软件学院、北航软件学院）</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">评论</h3><div class="content" id="waline-thread"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@waline/client@2.6.3/dist/waline.css"><script src="https://cdn.jsdelivr.net/npm/@waline/client@2.6.3/dist/waline.js"></script><script>Waline.init({
+            el: '#waline-thread',
+            serverURL: "https://mrlaolu-waline.vercel.app",
+            path: window.location.pathname,
+            lang: "zh-CN",
+            
+            emoji: ["https://cdn.jsdelivr.net/gh/walinejs/emojis/weibo"],
+            
+            meta: ["nick","mail"],
+            requiredMeta: ["nick","mail"],
+            login: "disable",
+            
+            pageSize: 10,
+            imageUploader: false,
+            highlighter: false,
+            texRenderer: false,
+            search: false,
+            pageview: false,
+            comment: false,
+            copyright: true,
+        });</script></div></div></div><div class="column column-left is-4-tablet is-4-desktop is-3-widescreen  order-1"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar" src="https://avatars.githubusercontent.com/u/153807103" alt="Mrlaolu"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">Mrlaolu</p><p class="is-size-6 is-block">Student</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Hangzhou</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">文章</p><a href="/archives/"><p class="title">8</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">分类</p><a href="/categories/"><p class="title">0</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">标签</p><a href="/tags/"><p class="title">10</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/Mrlaolu" target="_blank" rel="me noopener">关注我</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/Mrlaolu"><i class="fab fa-github"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Facebook" href="https://facebook.com"><i class="fab fa-facebook"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Twitter" href="https://twitter.com"><i class="fab fa-twitter"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Dribbble" href="https://dribbble.com"><i class="fab fa-dribbble"></i></a><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="RSS" href="/"><i class="fas fa-rss"></i></a></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">链接</h3><ul class="menu-list"><li><a class="level is-mobile" href="https://hexo.io" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Hexo</span></span><span class="level-right"><span class="level-item tag">hexo.io</span></span></a></li><li><a class="level is-mobile" href="https://bulma.io" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Bulma</span></span><span class="level-right"><span class="level-item tag">bulma.io</span></span></a></li></ul></div></div></div><!--!--><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">最新文章</h3><article class="media"><div class="media-content"><p class="date"><time dateTime="2026-12-19T07:28:59.000Z">2026-12-19</time></p><p class="title"><a href="/2026/12/19/CS329Z/">斯坦福 CS329Z 学习笔记：AI 智能体工程</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time dateTime="2026-09-26T06:30:50.000Z">2026-09-26</time></p><p class="title"><a href="/2026/09/26/%E4%BF%9D%E7%A0%94%E5%9B%9E%E5%BF%86%E5%BD%95/">27届四非鼠鼠上岸浙软保研回忆录（清华大学工业工程系、国科大杭高院智能学院、南开CMM组、苏大计算机NLP组、天津大学计算机、厦门大学AI院MAC组、浙江大学软件学院、北航软件学院）</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time dateTime="2026-06-01T16:00:00.000Z">2026-06-02</time></p><p class="title"><a href="/2026/06/02/prompt%E5%B7%A5%E7%A8%8B%E5%AD%A6%E4%B9%A0/">prompt 学习笔记</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time dateTime="2025-12-15T04:00:00.000Z">2025-12-15</time></p><p class="title"><a href="/2025/12/15/Vision%20Transformer/">Vision Transformer学习笔记</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time dateTime="2025-12-15T03:00:00.000Z">2025-12-15</time></p><p class="title"><a href="/2025/12/15/Transformer%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">Transformer学习笔记</a></p></div></article></div></div><div class="card widget" data-type="archives"><div class="card-content"><div class="menu"><h3 class="menu-label">归档</h3><ul class="menu-list"><li><a class="level is-mobile" href="/archives/2026/12/"><span class="level-start"><span class="level-item">十二月 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/09/"><span class="level-start"><span class="level-item">九月 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/06/"><span class="level-start"><span class="level-item">六月 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/12/"><span class="level-start"><span class="level-item">十二月 2025</span></span><span class="level-end"><span class="level-item tag">3</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/11/"><span class="level-start"><span class="level-item">十一月 2025</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li></ul></div></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">标签</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/AI-Agent/"><span class="tag">AI Agent</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/prompt/"><span class="tag">prompt</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E4%BF%9D%E7%A0%94/"><span class="tag">保研</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/"><span class="tag">大语言模型</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"><span class="tag">学习笔记</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/"><span class="tag">强化学习</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/"><span class="tag">机器学习</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/"><span class="tag">深度学习</span><span class="tag">6</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%BB%8F%E9%AA%8C%E8%B4%B4/"><span class="tag">经验贴</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BF%9D%E7%A0%94/"><span class="tag">计算机保研</span><span class="tag">1</span></a></div></div></div></div></div><div class="column-right-shadow is-hidden-widescreen is-sticky"></div></div><div class="column column-right is-4-tablet is-4-desktop is-3-widescreen is-hidden-touch is-hidden-desktop-only order-3 is-sticky"><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#第一章-导论"><span class="level-left"><span class="level-item">1</span><span class="level-item">第一章 导论</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Planning-Reasoning"><span class="level-left"><span class="level-item">1.1</span><span class="level-item">Planning &amp; Reasoning</span></span></a></li><li><a class="level is-mobile" href="#Memory"><span class="level-left"><span class="level-item">1.2</span><span class="level-item">Memory</span></span></a></li><li><a class="level is-mobile" href="#Tool"><span class="level-left"><span class="level-item">1.3</span><span class="level-item">Tool</span></span></a></li><li><a class="level is-mobile" href="#智能体的三个层次"><span class="level-left"><span class="level-item">1.4</span><span class="level-item">智能体的三个层次</span></span></a></li><li><a class="level is-mobile" href="#智能体面临的挑战"><span class="level-left"><span class="level-item">1.5</span><span class="level-item">智能体面临的挑战</span></span></a></li></ul></li><li><a class="level is-mobile" href="#第二章-大语言模型的训练与推理"><span class="level-left"><span class="level-item">2</span><span class="level-item">第二章 大语言模型的训练与推理</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#注意力机制"><span class="level-left"><span class="level-item">2.1</span><span class="level-item">注意力机制</span></span></a></li><li><a class="level is-mobile" href="#训练数据与训练阶段"><span class="level-left"><span class="level-item">2.2</span><span class="level-item">训练数据与训练阶段</span></span></a></li><li><a class="level is-mobile" href="#推理"><span class="level-left"><span class="level-item">2.3</span><span class="level-item">推理</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#推理时扩展（Test-Time-Scaling）"><span class="level-left"><span class="level-item">2.3.1</span><span class="level-item">推理时扩展（Test Time Scaling）</span></span></a></li></ul></li><li><a class="level is-mobile" href="#LLM-for-Agent"><span class="level-left"><span class="level-item">2.4</span><span class="level-item">LLM for Agent</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#结构化-I-O"><span class="level-left"><span class="level-item">2.4.1</span><span class="level-item">结构化 I/O</span></span></a></li><li><a class="level is-mobile" href="#上下文工程"><span class="level-left"><span class="level-item">2.4.2</span><span class="level-item">上下文工程</span></span></a></li></ul></li></ul></li><li><a class="level is-mobile" href="#第三章-RAG"><span class="level-left"><span class="level-item">3</span><span class="level-item">第三章 RAG</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Retriever-Reader-Framework"><span class="level-left"><span class="level-item">3.1</span><span class="level-item">Retriever-Reader Framework</span></span></a></li><li><a class="level is-mobile" href="#文档分块"><span class="level-left"><span class="level-item">3.2</span><span class="level-item">文档分块</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#延迟分块"><span class="level-left"><span class="level-item">3.2.1</span><span class="level-item">延迟分块</span></span></a></li><li><a class="level is-mobile" href="#RAPTOR"><span class="level-left"><span class="level-item">3.2.2</span><span class="level-item">RAPTOR</span></span></a></li><li><a class="level is-mobile" href="#GraphRAG"><span class="level-left"><span class="level-item">3.2.3</span><span class="level-item">GraphRAG</span></span></a></li></ul></li><li><a class="level is-mobile" href="#索引"><span class="level-left"><span class="level-item">3.3</span><span class="level-item">索引</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Vector-Search"><span class="level-left"><span class="level-item">3.3.1</span><span class="level-item">Vector Search</span></span></a></li></ul></li><li><a class="level is-mobile" href="#检索"><span class="level-left"><span class="level-item">3.4</span><span class="level-item">检索</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#词项重合度"><span class="level-left"><span class="level-item">3.4.1</span><span class="level-item">词项重合度</span></span></a></li><li><a class="level is-mobile" href="#向量检索"><span class="level-left"><span class="level-item">3.4.2</span><span class="level-item">向量检索</span></span></a></li><li><a class="level is-mobile" href="#倒数排名融合"><span class="level-left"><span class="level-item">3.4.3</span><span class="level-item">倒数排名融合</span></span></a></li></ul></li><li><a class="level is-mobile" href="#检索指标"><span class="level-left"><span class="level-item">3.5</span><span class="level-item">检索指标</span></span></a></li><li><a class="level is-mobile" href="#Agentic-RAG"><span class="level-left"><span class="level-item">3.6</span><span class="level-item">Agentic RAG</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Self-RAG"><span class="level-left"><span class="level-item">3.6.1</span><span class="level-item">Self-RAG</span></span></a></li><li><a class="level is-mobile" href="#CRAG"><span class="level-left"><span class="level-item">3.6.2</span><span class="level-item">CRAG</span></span></a></li><li><a class="level is-mobile" href="#Search-R1"><span class="level-left"><span class="level-item">3.6.3</span><span class="level-item">Search-R1</span></span></a></li></ul></li><li><a class="level is-mobile" href="#RAG-的问题"><span class="level-left"><span class="level-item">3.7</span><span class="level-item">RAG 的问题</span></span></a></li></ul></li><li><a class="level is-mobile" href="#第四章-工具使用"><span class="level-left"><span class="level-item">4</span><span class="level-item">第四章 工具使用</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Toolformer"><span class="level-left"><span class="level-item">4.1</span><span class="level-item">Toolformer</span></span></a></li><li><a class="level is-mobile" href="#Toolken"><span class="level-left"><span class="level-item">4.2</span><span class="level-item">Toolken</span></span></a></li><li><a class="level is-mobile" href="#多跳工具调用"><span class="level-left"><span class="level-item">4.3</span><span class="level-item">多跳工具调用</span></span></a></li><li><a class="level is-mobile" href="#MCP"><span class="level-left"><span class="level-item">4.4</span><span class="level-item">MCP</span></span></a></li><li><a class="level is-mobile" href="#工具使用数据集与评估"><span class="level-left"><span class="level-item">4.5</span><span class="level-item">工具使用数据集与评估</span></span></a></li></ul></li><li><a class="level is-mobile" href="#第五章-AI-Agent-工程"><span class="level-left"><span class="level-item">5</span><span class="level-item">第五章 AI Agent 工程</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#DSPy"><span class="level-left"><span class="level-item">5.1</span><span class="level-item">DSPy</span></span></a></li><li><a class="level is-mobile" href="#LangGraph"><span class="level-left"><span class="level-item">5.2</span><span class="level-item">LangGraph</span></span></a></li><li><a class="level is-mobile" href="#工作流与框架"><span class="level-left"><span class="level-item">5.3</span><span class="level-item">工作流与框架</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#工作流"><span class="level-left"><span class="level-item">5.3.1</span><span class="level-item">工作流</span></span></a></li><li><a class="level is-mobile" href="#框架"><span class="level-left"><span class="level-item">5.3.2</span><span class="level-item">框架</span></span></a></li><li><a class="level is-mobile" href="#控制流设计"><span class="level-left"><span class="level-item">5.3.3</span><span class="level-item">控制流设计</span></span></a></li><li><a class="level is-mobile" href="#系统优化"><span class="level-left"><span class="level-item">5.3.4</span><span class="level-item">系统优化</span></span></a></li></ul></li><li><a class="level is-mobile" href="#Agent-Harness"><span class="level-left"><span class="level-item">5.4</span><span class="level-item">Agent Harness</span></span></a></li><li><a class="level is-mobile" href="#可观测性框架"><span class="level-left"><span class="level-item">5.5</span><span class="level-item">可观测性框架</span></span></a></li><li><a class="level is-mobile" href="#Agent-工程化"><span class="level-left"><span class="level-item">5.6</span><span class="level-item">Agent 工程化</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#最佳实践"><span class="level-left"><span class="level-item">5.6.1</span><span class="level-item">最佳实践</span></span></a></li></ul></li></ul></li><li><a class="level is-mobile" href="#第六章-设计模式"><span class="level-left"><span class="level-item">6</span><span class="level-item">第六章 设计模式</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#工作流与-Agent-的区别"><span class="level-left"><span class="level-item">6.1</span><span class="level-item">工作流与 Agent 的区别</span></span></a></li><li><a class="level is-mobile" href="#工作流设计模式"><span class="level-left"><span class="level-item">6.2</span><span class="level-item">工作流设计模式</span></span></a></li><li><a class="level is-mobile" href="#Agent-设计模式"><span class="level-left"><span class="level-item">6.3</span><span class="level-item">Agent 设计模式</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#ReAct"><span class="level-left"><span class="level-item">6.3.1</span><span class="level-item">ReAct</span></span></a></li><li><a class="level is-mobile" href="#Reflexion"><span class="level-left"><span class="level-item">6.3.2</span><span class="level-item">Reflexion</span></span></a></li><li><a class="level is-mobile" href="#CodeAct"><span class="level-left"><span class="level-item">6.3.3</span><span class="level-item">CodeAct</span></span></a></li><li><a class="level is-mobile" href="#先规划再执行（Planning-then-Executing）"><span class="level-left"><span class="level-item">6.3.4</span><span class="level-item">先规划再执行（Planning then Executing）</span></span></a></li><li><a class="level is-mobile" href="#小结"><span class="level-left"><span class="level-item">6.3.5</span><span class="level-item">小结</span></span></a></li></ul></li><li><a class="level is-mobile" href="#上下文管理（Context-Management）"><span class="level-left"><span class="level-item">6.4</span><span class="level-item">上下文管理（Context Management）</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#聚焦上下文"><span class="level-left"><span class="level-item">6.4.1</span><span class="level-item">聚焦上下文</span></span></a></li><li><a class="level is-mobile" href="#保持连续性"><span class="level-left"><span class="level-item">6.4.2</span><span class="level-item">保持连续性</span></span></a></li><li><a class="level is-mobile" href="#持续性事件日志（OpenHands）"><span class="level-left"><span class="level-item">6.4.3</span><span class="level-item">持续性事件日志（OpenHands）</span></span></a></li><li><a class="level is-mobile" href="#记忆卸载（MemGPT）"><span class="level-left"><span class="level-item">6.4.4</span><span class="level-item">记忆卸载（MemGPT）</span></span></a></li><li><a class="level is-mobile" href="#上下文压缩"><span class="level-left"><span class="level-item">6.4.5</span><span class="level-item">上下文压缩</span></span></a></li><li><a class="level is-mobile" href="#观察掩蔽"><span class="level-left"><span class="level-item">6.4.6</span><span class="level-item">观察掩蔽</span></span></a></li><li><a class="level is-mobile" href="#上下文隔离"><span class="level-left"><span class="level-item">6.4.7</span><span class="level-item">上下文隔离</span></span></a></li></ul></li><li><a class="level is-mobile" href="#Pi"><span class="level-left"><span class="level-item">6.5</span><span class="level-item">Pi</span></span></a></li></ul></li><li><a class="level is-mobile" href="#第七章-Agent-记忆架构"><span class="level-left"><span class="level-item">7</span><span class="level-item">第七章 Agent 记忆架构</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#记忆类型"><span class="level-left"><span class="level-item">7.1</span><span class="level-item">记忆类型</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#CoALA"><span class="level-left"><span class="level-item">7.1.1</span><span class="level-item">CoALA</span></span></a></li><li><a class="level is-mobile" href="#参数化记忆和上下文记忆"><span class="level-left"><span class="level-item">7.1.2</span><span class="level-item">参数化记忆和上下文记忆</span></span></a></li></ul></li><li><a class="level is-mobile" href="#记忆怎么存"><span class="level-left"><span class="level-item">7.2</span><span class="level-item">记忆怎么存</span></span></a></li><li><a class="level is-mobile" href="#记忆管理模式"><span class="level-left"><span class="level-item">7.3</span><span class="level-item">记忆管理模式</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#从经验中学习操作流程"><span class="level-left"><span class="level-item">7.3.1</span><span class="level-item">从经验中学习操作流程</span></span></a></li><li><a class="level is-mobile" href="#分层记忆"><span class="level-left"><span class="level-item">7.3.2</span><span class="level-item">分层记忆</span></span></a></li><li><a class="level is-mobile" href="#反思式记忆巩固"><span class="level-left"><span class="level-item">7.3.3</span><span class="level-item">反思式记忆巩固</span></span></a></li><li><a class="level is-mobile" href="#记忆维护"><span class="level-left"><span class="level-item">7.3.4</span><span class="level-item">记忆维护</span></span></a></li><li><a class="level is-mobile" href="#四种记忆管理模式对比"><span class="level-left"><span class="level-item">7.3.5</span><span class="level-item">四种记忆管理模式对比</span></span></a></li></ul></li><li><a class="level is-mobile" href="#记忆评估"><span class="level-left"><span class="level-item">7.4</span><span class="level-item">记忆评估</span></span></a></li><li><a class="level is-mobile" href="#挑战和开放问题"><span class="level-left"><span class="level-item">7.5</span><span class="level-item">挑战和开放问题</span></span></a></li></ul></li><li><a class="level is-mobile" href="#第八章-多智能体系统"><span class="level-left"><span class="level-item">8</span><span class="level-item">第八章 多智能体系统</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#单智能体与多智能体"><span class="level-left"><span class="level-item">8.1</span><span class="level-item">单智能体与多智能体</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#多智能体系统的优势"><span class="level-left"><span class="level-item">8.1.1</span><span class="level-item">多智能体系统的优势</span></span></a></li><li><a class="level is-mobile" href="#多智能体系统的缺点"><span class="level-left"><span class="level-item">8.1.2</span><span class="level-item">多智能体系统的缺点</span></span></a></li><li><a class="level is-mobile" href="#单智能体与多智能体的区别"><span class="level-left"><span class="level-item">8.1.3</span><span class="level-item">单智能体与多智能体的区别</span></span></a></li><li><a class="level is-mobile" href="#什么时候用单智能体，什么时候用多智能体？"><span class="level-left"><span class="level-item">8.1.4</span><span class="level-item">什么时候用单智能体，什么时候用多智能体？</span></span></a></li></ul></li><li><a class="level is-mobile" href="#多智能体编排"><span class="level-left"><span class="level-item">8.2</span><span class="level-item">多智能体编排</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#四种编排模式"><span class="level-left"><span class="level-item">8.2.1</span><span class="level-item">四种编排模式</span></span></a></li><li><a class="level is-mobile" href="#动态多智能体架构"><span class="level-left"><span class="level-item">8.2.2</span><span class="level-item">动态多智能体架构</span></span></a></li></ul></li><li><a class="level is-mobile" href="#多智能体通信"><span class="level-left"><span class="level-item">8.3</span><span class="level-item">多智能体通信</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#AutoGen-的聊天模式"><span class="level-left"><span class="level-item">8.3.1</span><span class="level-item">AutoGen 的聊天模式</span></span></a></li><li><a class="level is-mobile" href="#OpenAI-Agents-SDK"><span class="level-left"><span class="level-item">8.3.2</span><span class="level-item">OpenAI Agents SDK</span></span></a></li><li><a class="level is-mobile" href="#共享消息板"><span class="level-left"><span class="level-item">8.3.3</span><span class="level-item">共享消息板</span></span></a></li><li><a class="level is-mobile" href="#Agent2Agent-协议（A2A）"><span class="level-left"><span class="level-item">8.3.4</span><span class="level-item">Agent2Agent 协议（A2A）</span></span></a></li></ul></li><li><a class="level is-mobile" href="#多智能体协调"><span class="level-left"><span class="level-item">8.4</span><span class="level-item">多智能体协调</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#协调基础设施"><span class="level-left"><span class="level-item">8.4.1</span><span class="level-item">协调基础设施</span></span></a></li><li><a class="level is-mobile" href="#任务清单（Task-Ledger）"><span class="level-left"><span class="level-item">8.4.2</span><span class="level-item">任务清单（Task Ledger）</span></span></a></li><li><a class="level is-mobile" href="#共享记忆架构（G-Memory）"><span class="level-left"><span class="level-item">8.4.3</span><span class="level-item">共享记忆架构（G-Memory）</span></span></a></li><li><a class="level is-mobile" href="#工作树隔离"><span class="level-left"><span class="level-item">8.4.4</span><span class="level-item">工作树隔离</span></span></a></li><li><a class="level is-mobile" href="#协调模式"><span class="level-left"><span class="level-item">8.4.5</span><span class="level-item">协调模式</span></span></a></li><li><a class="level is-mobile" href="#涌现的自然协调范式"><span class="level-left"><span class="level-item">8.4.6</span><span class="level-item">涌现的自然协调范式</span></span></a></li></ul></li><li><a class="level is-mobile" href="#失败与挑战"><span class="level-left"><span class="level-item">8.5</span><span class="level-item">失败与挑战</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Why-Do-Multi-Agent-Systems-Fail"><span class="level-left"><span class="level-item">8.5.1</span><span class="level-item">Why Do Multi-Agent Systems Fail?</span></span></a></li><li><a class="level is-mobile" href="#行为问题"><span class="level-left"><span class="level-item">8.5.2</span><span class="level-item">行为问题</span></span></a></li><li><a class="level is-mobile" href="#CooperBench"><span class="level-left"><span class="level-item">8.5.3</span><span class="level-item">CooperBench</span></span></a></li></ul></li></ul></li><li><a class="level is-mobile" href="#第九章-优化-AI-智能体"><span class="level-left"><span class="level-item">9</span><span class="level-item">第九章 优化 AI 智能体</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#什么时候值得优化"><span class="level-left"><span class="level-item">9.1</span><span class="level-item">什么时候值得优化</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#适合优化的情况"><span class="level-left"><span class="level-item">9.1.1</span><span class="level-item">适合优化的情况</span></span></a></li><li><a class="level is-mobile" href="#优化的好处"><span class="level-left"><span class="level-item">9.1.2</span><span class="level-item">优化的好处</span></span></a></li></ul></li><li><a class="level is-mobile" href="#上下文优化"><span class="level-left"><span class="level-item">9.2</span><span class="level-item">上下文优化</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Few-shot-优化"><span class="level-left"><span class="level-item">9.2.1</span><span class="level-item">Few-shot 优化</span></span></a></li><li><a class="level is-mobile" href="#反思式优化"><span class="level-left"><span class="level-item">9.2.2</span><span class="level-item">反思式优化</span></span></a></li></ul></li><li><a class="level is-mobile" href="#权重优化"><span class="level-left"><span class="level-item">9.3</span><span class="level-item">权重优化</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#三种方法对比"><span class="level-left"><span class="level-item">9.3.1</span><span class="level-item">三种方法对比</span></span></a></li><li><a class="level is-mobile" href="#监督微调（SFT）"><span class="level-left"><span class="level-item">9.3.2</span><span class="level-item">监督微调（SFT）</span></span></a></li><li><a class="level is-mobile" href="#强化学习（RL）"><span class="level-left"><span class="level-item">9.3.3</span><span class="level-item">强化学习（RL）</span></span></a></li><li><a class="level is-mobile" href="#同策略蒸馏"><span class="level-left"><span class="level-item">9.3.4</span><span class="level-item">同策略蒸馏</span></span></a></li></ul></li><li><a class="level is-mobile" href="#用-Agent-做优化"><span class="level-left"><span class="level-item">9.4</span><span class="level-item">用 Agent 做优化</span></span></a></li><li><a class="level is-mobile" href="#如何选择优化策略"><span class="level-left"><span class="level-item">9.5</span><span class="level-item">如何选择优化策略</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#优先选择上下文优化"><span class="level-left"><span class="level-item">9.5.1</span><span class="level-item">优先选择上下文优化</span></span></a></li><li><a class="level is-mobile" href="#优先选择权重优化"><span class="level-left"><span class="level-item">9.5.2</span><span class="level-item">优先选择权重优化</span></span></a></li><li><a class="level is-mobile" href="#结合两种优化方式"><span class="level-left"><span class="level-item">9.5.3</span><span class="level-item">结合两种优化方式</span></span></a></li></ul></li></ul></li><li><a class="level is-mobile" href="#Guest-Lecture-Terminal-Bench"><span class="level-left"><span class="level-item">10</span><span class="level-item">Guest Lecture Terminal-Bench</span></span></a></li><li><a class="level is-mobile" href="#第十章-AI智能体需要什么数据"><span class="level-left"><span class="level-item">11</span><span class="level-item">第十章 AI智能体需要什么数据</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Agent-数据的类型"><span class="level-left"><span class="level-item">11.1</span><span class="level-item">Agent 数据的类型</span></span></a></li><li><a class="level is-mobile" href="#数据从哪来"><span class="level-left"><span class="level-item">11.2</span><span class="level-item">数据从哪来</span></span></a></li><li><a class="level is-mobile" href="#数据收集中的风险"><span class="level-left"><span class="level-item">11.3</span><span class="level-item">数据收集中的风险</span></span></a></li></ul></li><li><a class="level is-mobile" href="#第十一章-训练数据的筛选与规模"><span class="level-left"><span class="level-item">12</span><span class="level-item">第十一章 训练数据的筛选与规模</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#训练数据的三类问题"><span class="level-left"><span class="level-item">12.1</span><span class="level-item">训练数据的三类问题</span></span></a></li><li><a class="level is-mobile" href="#数据筛选流程"><span class="level-left"><span class="level-item">12.2</span><span class="level-item">数据筛选流程</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#任务筛选"><span class="level-left"><span class="level-item">12.2.1</span><span class="level-item">任务筛选</span></span></a></li><li><a class="level is-mobile" href="#轨迹筛选"><span class="level-left"><span class="level-item">12.2.2</span><span class="level-item">轨迹筛选</span></span></a></li><li><a class="level is-mobile" href="#数据混合"><span class="level-left"><span class="level-item">12.2.3</span><span class="level-item">数据混合</span></span></a></li></ul></li></ul></li><li><a class="level is-mobile" href="#吴恩达炉边谈话（Fireside-Chat）"><span class="level-left"><span class="level-item">13</span><span class="level-item">吴恩达炉边谈话（Fireside Chat）</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Agent-工作流与评估"><span class="level-left"><span class="level-item">13.1</span><span class="level-item">Agent 工作流与评估</span></span></a></li><li><a class="level is-mobile" href="#任务的可验证性"><span class="level-left"><span class="level-item">13.2</span><span class="level-item">任务的可验证性</span></span></a></li><li><a class="level is-mobile" href="#AI-与学习"><span class="level-left"><span class="level-item">13.3</span><span class="level-item">AI 与学习</span></span></a></li></ul></li></ul></div></div><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/img/logo.svg" alt="Mrlaolu&#039;s Blog" height="28"></a><p class="is-size-7"><span>&copy; 2026 Mrlaolu</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a><br><span id="busuanzi_container_site_uv">共<span id="busuanzi_value_site_uv">0</span>个访客</span></p><p class="is-size-7">© 2019</p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Attribution 4.0 International" href="https://creativecommons.org/licenses/by/4.0/"><i class="fab fa-creative-commons-by"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Download on GitHub" href="https://github.com/ppoffice/hexo-theme-icarus"><i class="fab fa-github"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-cn");</script><script>var IcarusThemeSettings = {
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script data-pjax src="/js/column.js"></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js" defer></script><script>window.addEventListener("load", () => {
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        content: {
+          message: "此网站使用Cookie来改善您的体验。",
+          dismiss: "知道了！",
+          allow: "允许使用Cookie",
+          deny: "拒绝",
+          link: "了解更多",
+          policy: "Cookie政策",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      });
+    });</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/js/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').lightGallery({ selector: '.gallery-item' });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><script type="text/javascript" id="MathJax-script" async>MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      chtml: {
+        matchFontHeight: false
+      }
+    };</script><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax src="/js/insight.js" defer></script><script data-pjax>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script><!-- hexo injector body_end start --><script defer src="/js/post-toc.js?v=dd83c7a6"></script><!-- hexo injector body_end end --></body></html>
