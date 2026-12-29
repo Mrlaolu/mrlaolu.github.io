@@ -2,3 +2,10 @@
 .navbar-main .navbar-brand {
   display: none !important;
 }
+
+@media (max-width: 400px) {
+  .navbar-main .navbar-item {
+    padding-inline: 2vw;
+    white-space: nowrap;
+  }
+}
